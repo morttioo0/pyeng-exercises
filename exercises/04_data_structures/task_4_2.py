@@ -15,3 +15,5 @@
 """
 
 mac = "AAAA:BBBB:CCCC"
+dot = mac.replace(":",".")
+print(dot)
