@@ -30,3 +30,24 @@ Out[1]: '11111111111111111111111111110000'
 
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 """
+ip = input().split("/")
+addr = ip[0].split(".")
+addr_bin = []
+for i in addr:
+    octet_bin = bin(int(i))[2:].zfill(8)
+    addr_bin.append(octet_bin)
+
+mask = "1" * int(ip[1]) + "0" * (32 - int(ip[1]))
+mask_bin = [mask[:8],mask[8:16], mask[16:24], mask[24:32]]
+mask_dec = []
+for i in mask_bin:
+    part = int(i, 2)
+    mask_dec.append(part)
+print("Network:")
+print("{:<10}{:<10}{:<10}{:<10}".format(addr[0],addr[1],addr[2],addr[3]))
+print("{}  {}  {}  {}".format(addr_bin[0],addr_bin[1],addr_bin[2],addr_bin[3]))
+print()
+print("Mask:")
+print(f"/{ip[1]}")
+print("{:<10}{:<10}{:<10}{:<10}".format(mask_dec[0],mask_dec[1],mask_dec[2],mask_dec[3]))
+print("{}  {}  {}  {}".format(mask_bin[0],mask_bin[1],mask_bin[2],mask_bin[3]))

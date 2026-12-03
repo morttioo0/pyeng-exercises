@@ -49,3 +49,33 @@ bin_ip = "00001010000000010000000111000011"
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 
 """
+
+ip = input().split("/")
+addr = ip[0].split(".")
+addr_bin = []
+for i in addr:
+    octet_bin = bin(int(i))[2:].zfill(8)
+    addr_bin.append(octet_bin)
+bin_ip = "".join(addr_bin)
+
+prefix = int(ip[1])
+mask = "1" * prefix + "0" * (32 - prefix)
+bin_net = bin_ip[:prefix] + "0" * (32 - prefix)
+net_bin = [bin_net[:8], bin_net[8:16], bin_net[16:24], bin_net[24:32]]
+net_dec = []
+for i in net_bin:
+    part = int(i,2)
+    net_dec.append(part)
+mask_bin = [mask[:8],mask[8:16], mask[16:24], mask[24:32]]
+mask_dec = []
+for i in mask_bin:
+    part = int(i, 2)
+    mask_dec.append(part)
+print("Network:")
+print("{:<10}{:<10}{:<10}{:<10}".format(net_dec[0],net_dec[1],net_dec[2],net_dec[3]))
+print("{}  {}  {}  {}".format(net_bin[0],net_bin[1],net_bin[2], net_bin[3]))
+print()
+print("Mask:")
+print(f"/{ip[1]}")
+print("{:<10}{:<10}{:<10}{:<10}".format(mask_dec[0],mask_dec[1],mask_dec[2],mask_dec[3]))
+print("{}  {}  {}  {}".format(mask_bin[0],mask_bin[1],mask_bin[2],mask_bin[3]))
