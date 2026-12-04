@@ -82,3 +82,16 @@ trunk = {
 #         else:
 #             print(f" {command}")
 
+for intf, vlan in trunk.items():
+    print("interface FastEthernet" + intf)
+    for command in trunk_template:
+            if command.endswith("allowed vlan"):
+                vlans = ",".join(vlan[1:])
+                if vlan[0] == "add":
+                    print(f" {command} add {vlans}")
+                elif vlan[0] == "del":
+                    print(f" {command} remove {vlans}")
+                else:
+                    print(f" {command} {vlans}")
+            else:
+                    print(" " + command)
