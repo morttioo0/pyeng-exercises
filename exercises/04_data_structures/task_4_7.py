@@ -16,3 +16,6 @@
 """
 
 mac = "AAAA:BBBB:CCCC"
+result = bin(int(mac.replace(":", ""), 16))[2:].zfill(48)
+
+print(result)

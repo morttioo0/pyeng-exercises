@@ -26,3 +26,20 @@
 """
 
 ip = "192.168.3.1"
+octets = ip.split(".")
+binary_octets = []
+
+for octet in octets:
+    binary_octet = bin(int(octet))[2:].zfill(8)
+    binary_octets.append(binary_octet)
+
+print("{:<10}{:<10}{:<10}{:<10}".format(
+    octets[0], octets[1], octets[2], octets[3]
+))
+
+print("{}  {}  {}  {}".format(
+    binary_octets[0],
+    binary_octets[1],
+    binary_octets[2],
+    binary_octets[3]
+))
