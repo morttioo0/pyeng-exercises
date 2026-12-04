@@ -15,5 +15,20 @@
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 
 """
-
+import sys
 ignore = ["duplex", "alias", "configuration"]
+source_filename = sys.argv[1]
+destination_filename = sys.argv[2]
+with open(source_filename) as source:
+    with open(destination_filename, "w") as destination:
+        for line in source:
+            skip_line = False
+            for word in ignore:
+                if word in line:
+                    skip_line = True
+            if (
+                    line.strip()
+                    and not line.lstrip().startswith("!")
+                    and not skip_line
+            ):
+                    destination.write(line)

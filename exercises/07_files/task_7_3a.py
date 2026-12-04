@@ -40,3 +40,17 @@
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 
 """
+cam_table = []
+
+with open("CAM_table.txt") as file:
+    for line in file:
+        data = line.split()
+
+        if len(data) == 4 and data[2] == "DYNAMIC":
+            entry = [int(data[0]), data[1], data[3]]
+            cam_table.append(entry)
+
+cam_table.sort()
+
+for vlan, mac, interface in cam_table:
+    print("{:<9}{:<20}{}".format(vlan, mac, interface))
