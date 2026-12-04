@@ -14,3 +14,15 @@ Outbound Interface    FastEthernet0/0
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 
 """
+
+template = """
+Prefix                {}
+AD/Metric             {}
+Next-Hop              {}
+Last update           {}
+Outbound Interface    {}
+"""
+with open("ospf.txt") as file:
+    for line in file:
+        route = line.split()
+        print(template.format(route[1], route[2].strip("[]"), route[4].strip(","), route[5].strip(","), route[6]))

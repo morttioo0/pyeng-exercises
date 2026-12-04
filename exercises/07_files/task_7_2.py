@@ -39,3 +39,9 @@ interface Ethernet0/3
 ...
 
 """
+import sys
+filename = sys.argv[1]
+with open(filename) as file:
+    for line in file:
+        if line.strip() and not line.lstrip().startswith("!"):
+            print(line, end="")

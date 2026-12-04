@@ -20,3 +20,9 @@
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 
 """
+with open("CAM_table.txt") as file:
+    for line in file:
+        data = line.split()
+        if len(data) == 4 and data[2] == "DYNAMIC":
+            print("{:<9}{:<20}{}".format(data[0],data[1], data[3]))
+
