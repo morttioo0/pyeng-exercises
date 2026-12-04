@@ -25,3 +25,16 @@ trunk_template = [
     "switchport mode trunk",
     "switchport trunk allowed vlan {}",
 ]
+mode = input("Введите режим работы интерфейса (access/trunk): ")
+interface = input("Введите тип и номер интерфейса: ")
+vlan_prompts = {
+        "access": "Введите номер VLAN: ",
+        "trunk": "Введите разрешенные VLANы: ",
+        }
+vlan = input(vlan_prompts[mode])
+templates = {
+        "access": access_template,
+        "trunk": trunk_template,
+        }
+print("interface {}".format(interface))
+print("\n".join(templates[mode]).format(vlan))
