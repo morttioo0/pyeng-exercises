@@ -34,3 +34,28 @@
  '172.21.41.129', '172.21.41.130', '172.21.41.131', '172.21.41.132']
 
 """
+def convert_ranges_to_ip_list(ip_list):
+    result = []
+    for ip in ip_list:
+        # general ip address
+        if "-" not in ip:
+            result.append(ip)
+            continue
+        start_ip, end_ip = ip.split("-")
+        octets = start_ip.split(".")
+        start = int(octets[-1])
+
+        # Конец диапазона может быть полным IP 
+        # или только числом последнего октета
+        if "." in end_ip:
+            end = int(end_ip.split(".")[-1])
+        else:
+            end = int(end_ip)
+
+        # Генерируем адреса диапазона
+        for number in range(start, end + 1):
+            current_octets = octets.copy()
+            current_octets[-1] = str(number)
+
+            result.append(".".join(current_octets))
+    return result

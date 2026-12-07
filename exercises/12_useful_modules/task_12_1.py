@@ -17,3 +17,23 @@ IP-адрес считается доступным, если выполнени
 
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 """
+import platform
+import subprocess
+
+def ping_ip_addresses(ip_list):
+    reachable = []
+    unreachable = []
+
+    for ip in ip_list:
+        param = "-n" if platform.system().lower() == "windpws" else "-c"
+
+        result = subprocess.run(
+                ["ping", param, "1", ip],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+        )
+        if result.returncode == 0:
+            reachable.append(ip)
+        else:
+            unreachable.append(ip)
+    return reachable, unreachable
