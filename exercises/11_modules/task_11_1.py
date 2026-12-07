@@ -43,6 +43,35 @@ def parse_cdp_neighbors(command_output):
     и с файлами и с выводом с оборудования.
     Плюс учимся работать с таким выводом.
     """
+    topology = {}
+    local_device = None
+        # Определяем имя устройства
+    for line in command_output.splitlines():
+        if ">" in line:
+            local_device = line.split(">")[0].strip()
+            break
+
+    # Разбираем строки таблицы
+    for line in command_output.splitlines():
+        fields = line.split()
+
+        # Пропускаем строки, в которых нет интерфейсов
+        if len(fields) < 5:
+            continue
+
+        if "/" not in fields[2] or "/" not in fields[-1]:
+            continue
+
+        neighbor_device = fields[0]
+        local_interface = fields[1] + fields[2]
+        neighbor_interface = fields[-2] + fields[-1]
+
+        topology[(local_device, local_interface)] = (
+            neighbor_device,
+            neighbor_interface,
+        )
+
+    return topology
 
 
 if __name__ == "__main__":

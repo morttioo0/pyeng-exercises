@@ -73,10 +73,40 @@
 Ограничение: Все задания надо выполнять используя только пройденные темы.
 
 """
-
+import task_11_2
 infiles = [
     "sh_cdp_n_sw1.txt",
     "sh_cdp_n_r1.txt",
     "sh_cdp_n_r2.txt",
     "sh_cdp_n_r3.txt",
 ]
+
+def unique_network_map(topology_dict):
+    """
+    Удаляет дублирующие соединения из топологии.
+    """
+    unique_topology = {}
+    processed_connections = []
+
+    for local_connection, neighbor_connection in topology_dict.items():
+
+        reverse_connection = (neighbor_connection, local_connection)
+
+        if reverse_connection not in processed_connections:
+            unique_topology[local_connection] = neighbor_connection
+            processed_connections.append(
+                (local_connection, neighbor_connection)
+            )
+
+    return unique_topology
+
+
+if __name__ == "__main__":
+    topology = task_11_2.create_network_map(infiles)
+
+    unique_topology = unique_network_map(topology)
+
+    from draw_network_graph import draw_topology
+
+    draw_topology(unique_topology)
+
