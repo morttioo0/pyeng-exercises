@@ -32,3 +32,38 @@ object network LOCAL_10.1.9.5
 
 Во всех правилах для ASA интерфейсы будут одинаковыми (inside,outside).
 """
+import re
+
+
+def convert_ios_nat_to_asa(input_filename, output_filename):
+    regex = re.compile(
+        r"^ip nat inside source static tcp[ \t]+"
+        r"(?P<ip>\S+)[ \t]+"
+        r"(?P<inside_port>\d+)[ \t]+"
+        r"interface[ \t]+\S+[ \t]+"
+        r"(?P<outside_port>\d+)[ \t]*$",
+        re.MULTILINE,
+    )
+
+    with open(input_filename) as source:
+        config = source.read()
+
+    result = []
+
+    for match in regex.finditer(config):
+        ip = match.group("ip")
+        inside_port = match.group("inside_port")
+        outside_port = match.group("outside_port")
+
+        result.append(
+            f"object network LOCAL_{ip}\n"
+            f" host {ip}\n"
+            f" nat (inside,outside) static interface service tcp "
+            f"{inside_port} {outside_port}"
+        )
+
+    with open(output_filename, "w") as destination:
+        destination.write("\n".join(result))
+
+        if result:
+            destination.write("\n")

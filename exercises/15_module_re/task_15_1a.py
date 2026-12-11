@@ -24,3 +24,36 @@
 а не ввод пользователя.
 
 """
+import re
+
+
+def get_ip_from_cfg(filename):
+    interface_re = re.compile(r"^interface[ \t]+(\S+)")
+    ip_re = re.compile(
+        r"^[ \t]+ip address[ \t]+(\S+)[ \t]+(\S+)"
+    )
+
+    result = {}
+    current_interface = None
+
+    with open(filename) as file:
+        for line in file:
+            interface_match = interface_re.match(line)
+
+            if interface_match:
+                current_interface = interface_match.group(1)
+                continue
+
+            if line.strip() and not line[0].isspace():
+                current_interface = None
+                continue
+
+            if current_interface is None:
+                continue
+
+            ip_match = ip_re.match(line)
+
+            if ip_match and current_interface not in result:
+                result[current_interface] = ip_match.groups()
+
+    return result

@@ -21,3 +21,33 @@
 Проверить работу функции на примере файла sh_ip_int_br.txt.
 
 """
+import re
+
+
+def parse_sh_ip_int_br(filename):
+    regex = re.compile(
+        r"^(?P<interface>\S+)[ \t]+"
+        r"(?P<ip>\S+)[ \t]+"
+        r"\S+[ \t]+"
+        r"\S+[ \t]+"
+        r"(?P<status>administratively down|up|down)[ \t]+"
+        r"(?P<protocol>up|down)[ \t]*$",
+        re.MULTILINE,
+    )
+
+    with open(filename) as file:
+        output = file.read()
+
+    result = []
+
+    for match in regex.finditer(output):
+        result.append(
+            (
+                match.group("interface"),
+                match.group("ip"),
+                match.group("status"),
+                match.group("protocol"),
+            )
+        )
+
+    return result

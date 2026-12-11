@@ -23,3 +23,11 @@
 а не ввод пользователя.
 
 """
+import re
+
+def get_ip_from_cfg(filename):
+    regex = re.compile(
+            r"^[ \t]*ip address[ \t]+(\S+)[ \t]+(\S+)",
+            re.MULTILINE)
+    with open(filename) as file:
+        return regex.findall(file.read())

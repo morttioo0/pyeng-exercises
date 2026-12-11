@@ -24,3 +24,43 @@ interface Loopback0
 
 Проверить работу функции на примере файла config_r1.txt.
 """
+import re
+
+
+def get_ints_without_description(filename):
+    interface_re = re.compile(r"^interface[ \t]+(\S+)")
+    description_re = re.compile(r"^[ \t]+description(?:[ \t]+|$)")
+
+    result = []
+    current_interface = None
+    has_description = False
+
+    with open(filename) as file:
+        for line in file:
+            interface_match = interface_re.match(line)
+
+            if interface_match:
+                if current_interface is not None and not has_description:
+                    result.append(current_interface)
+
+                current_interface = interface_match.group(1)
+                has_description = False
+                continue
+
+            if current_interface is None:
+                continue
+
+            if description_re.match(line):
+                has_description = True
+
+            elif line.strip() and not line[0].isspace():
+                if not has_description:
+                    result.append(current_interface)
+
+                current_interface = None
+                has_description = False
+
+    if current_interface is not None and not has_description:
+        result.append(current_interface)
+
+    return result

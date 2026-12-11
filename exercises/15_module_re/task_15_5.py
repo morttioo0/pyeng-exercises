@@ -26,3 +26,32 @@ description Connected to SW1 port Eth 0/1
 
 Проверить работу функции на файле sh_cdp_n_sw1.txt.
 """
+import re
+
+
+def generate_description_from_cdp(filename):
+    regex = re.compile(
+        r"^(?P<neighbor>\S+)[ \t]+"
+        r"(?P<local_intf>\S+[ \t]+\S+)[ \t]+"
+        r"\d+[ \t]+"
+        r".+[ \t]+"
+        r"(?P<neighbor_intf>\S+[ \t]+\S+)[ \t]*$",
+        re.MULTILINE,
+    )
+
+    with open(filename) as file:
+        output = file.read()
+
+    result = {}
+
+    for match in regex.finditer(output):
+        neighbor = match.group("neighbor")
+        local_intf = match.group("local_intf")
+        neighbor_intf = match.group("neighbor_intf")
+
+        result[local_intf] = (
+            f"description Connected to {neighbor} "
+            f"port {neighbor_intf}"
+        )
+
+    return result
