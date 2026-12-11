@@ -31,3 +31,35 @@ sw3,00:E9:22:11:A6:50,100.1.1.7,3,FastEthernet0/21
 sw2_dhcp_snooping.txt, sw3_dhcp_snooping.txt.
 
 """
+import csv
+import re
+from pathlib import Path
+
+
+def write_dhcp_snooping_to_csv(filenames, output):
+    regex = re.compile(
+        r"^(?P<mac>(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\s+"
+        r"(?P<ip>\S+)\s+\d+\s+\S+\s+"
+        r"(?P<vlan>\d+)\s+"
+        r"(?P<interface>\S+)\s*$",
+        re.MULTILINE,
+    )
+
+    with open(output, "w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow(["switch", "mac", "ip", "vlan", "interface"])
+
+        for filename in filenames:
+            switch = Path(filename).name.split("_")[0]
+
+            with open(filename, encoding="utf-8") as source:
+                content = source.read()
+
+            for match in regex.finditer(content):
+                writer.writerow([
+                    switch,
+                    match.group("mac"),
+                    match.group("ip"),
+                    match.group("vlan"),
+                    match.group("interface"),
+                ])

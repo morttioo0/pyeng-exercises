@@ -24,3 +24,34 @@ R6           Fa 0/2          143           R S I           2811       Fa 0/0
 
 Проверить работу функции на содержимом файла sh_cdp_n_sw1.txt
 """
+import re
+
+
+def parse_sh_cdp_neighbors(command_output):
+    prompt = re.search(
+        r"^\s*(\S+)[>#]",
+        command_output,
+        re.MULTILINE,
+    )
+
+    if not prompt:
+        raise ValueError("Не удалось определить имя устройства")
+
+    hostname = prompt.group(1)
+    result = {hostname: {}}
+
+    for line in command_output.splitlines():
+        fields = line.split()
+
+        if len(fields) < 8 or not fields[3].isdigit():
+            continue
+
+        neighbor = fields[0]
+        local_interface = " ".join(fields[1:3])
+        neighbor_interface = " ".join(fields[-2:])
+
+        result[hostname][local_interface] = {
+            neighbor: neighbor_interface
+        }
+
+    return result

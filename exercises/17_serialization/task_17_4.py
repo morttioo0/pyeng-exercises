@@ -56,3 +56,37 @@ def convert_datetime_to_str(datetime_obj):
     Конвертирует строку с датой в формате 11/10/2019 14:05 в объект datetime.
     """
     return datetime.datetime.strftime(datetime_obj, "%d/%m/%Y %H:%M")
+import csv
+
+
+def write_last_log_to_csv(source_log, output):
+    latest_records = {}
+
+    with open(
+        source_log, newline="", encoding="utf-8"
+    ) as source:
+        reader = csv.DictReader(source)
+        headers = reader.fieldnames
+
+        for row in reader:
+            email = row["Email"]
+            changed = convert_str_to_datetime(row["Last Changed"])
+
+            if (
+                email not in latest_records
+                or changed > latest_records[email][0]
+            ):
+                latest_records[email] = (changed, row)
+
+    with open(
+        output, "w", newline="", encoding="utf-8"
+    ) as destination:
+        writer = csv.DictWriter(
+            destination,
+            fieldnames=headers,
+        )
+
+        writer.writeheader()
+
+        for changed, row in latest_records.values():
+            writer.writerow(row)

@@ -42,10 +42,58 @@
 
 Кроме того, создан список заголовков (headers), который должен быть записан в CSV.
 """
-
+import csv
+import re
 import glob
+from pathlib import Path
 
 sh_version_files = glob.glob("sh_vers*")
 # print(sh_version_files)
 
 headers = ["hostname", "ios", "image", "uptime"]
+def parse_sh_version(command_output):
+    ios = re.search(
+        r"\bVersion\s+([^,\s]+)",
+        command_output,
+    )
+
+    image = re.search(
+        r'System image file is "([^"]+)"',
+        command_output,
+    )
+
+    uptime = re.search(
+        r"\buptime is ([^\r\n]+)",
+        command_output,
+    )
+
+    if not all([ios, image, uptime]):
+        raise ValueError("Не удалось разобрать вывод show version")
+
+    return (
+        ios.group(1),
+        image.group(1),
+        uptime.group(1).strip(),
+    )
+
+
+def write_inventory_to_csv(data_filenames, csv_filename):
+    with open(
+        csv_filename, "w", newline="", encoding="utf-8"
+    ) as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow(headers)
+
+        for filename in data_filenames:
+            with open(filename, encoding="utf-8") as source:
+                command_output = source.read()
+
+            hostname = Path(filename).stem.split("_")[-1]
+            ios, image, uptime = parse_sh_version(command_output)
+
+            writer.writerow([
+                hostname,
+                ios,
+                image,
+                uptime,
+            ])

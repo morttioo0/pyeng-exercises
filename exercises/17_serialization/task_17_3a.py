@@ -36,3 +36,30 @@
 в файл topology.yaml. Он понадобится в следующем задании.
 
 """
+import yaml
+
+from task_17_3 import parse_sh_cdp_neighbors
+
+
+def generate_topology_from_cdp(list_of_files, save_to_filename=None):
+    topology = {}
+
+    for filename in list_of_files:
+        with open(filename, encoding="utf-8") as source:
+            command_output = source.read()
+
+        device_topology = parse_sh_cdp_neighbors(command_output)
+        topology.update(device_topology)
+
+    if save_to_filename is not None:
+        with open(
+            save_to_filename, "w", encoding="utf-8"
+        ) as destination:
+            yaml.safe_dump(
+                topology,
+                destination,
+                allow_unicode=True,
+                sort_keys=False,
+            )
+
+    return topology

@@ -43,3 +43,50 @@
 > pip install graphviz
 
 """
+from pathlib import Path
+
+import yaml
+
+
+def transform_topology(filename):
+    with open(filename, encoding="utf-8") as source:
+        topology = yaml.safe_load(source)
+
+    result = {}
+    seen_links = set()
+
+    for local_device, interfaces in topology.items():
+        for local_interface, neighbors in interfaces.items():
+            for neighbor, neighbor_interface in neighbors.items():
+
+                local_endpoint = (
+                    local_device,
+                    local_interface,
+                )
+
+                remote_endpoint = (
+                    neighbor,
+                    neighbor_interface,
+                )
+
+                link = frozenset((
+                    local_endpoint,
+                    remote_endpoint,
+                ))
+
+                if link in seen_links:
+                    continue
+
+                seen_links.add(link)
+                result[local_endpoint] = remote_endpoint
+
+    return result
+
+
+if __name__ == "__main__":
+    from draw_network_graph import draw_topology
+
+    Path("img").mkdir(exist_ok=True)
+
+    topology = transform_topology("topology.yaml")
+    draw_topology(topology)
